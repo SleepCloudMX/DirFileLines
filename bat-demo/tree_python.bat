@@ -1,0 +1,1 @@
+cmd /k python ../tree.py "D:\Project\Python\Cube\Statistics\db" -dr -s "{'.py'}" -e "{'.idea'}"

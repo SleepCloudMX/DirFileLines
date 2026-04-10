@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>800</width>
+    <height>600</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>MainWindow</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="verticalLayout">
+    <item>
+     <layout class="QGridLayout" name="gridLayout">
+      <item row="1" column="1">
+       <widget class="QLineEdit" name="le_suffixes">
+        <property name="text">
+         <string>py ipynb c h cpp m</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="0">
+       <widget class="QLabel" name="lbl_dirpath">
+        <property name="toolTip">
+         <string>可以输入/复制，也可以拖拽进来</string>
+        </property>
+        <property name="text">
+         <string>文件夹路径：</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QLineEdit" name="le_dirpath"/>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="lbl_suffixes">
+        <property name="toolTip">
+         <string>空格分隔，例如 &quot;.py .c&quot; 或者 &quot;py c&quot;（无需引号）</string>
+        </property>
+        <property name="text">
+         <string>查询的后缀：</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="lbl_excluded">
+        <property name="toolTip">
+         <string>空格分隔，每个都是正则；空格用.匹配吧（或者你有更好的建议吗）</string>
+        </property>
+        <property name="text">
+         <string>排除的名称：</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QLineEdit" name="le_excluded">
+        <property name="text">
+         <string>.idea cmake-build-debug .vs*.</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="horizontalLayout_2">
+      <item>
+       <widget class="QCheckBox" name="cb_recursive">
+        <property name="text">
+         <string>递归遍历子文件夹</string>
+        </property>
+        <property name="checked">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="cb_show_details">
+        <property name="text">
+         <string>显示递归遍历信息</string>
+        </property>
+        <property name="checked">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btn_query">
+        <property name="toolTip">
+         <string>或者输完文件夹路径后按 Enter</string>
+        </property>
+        <property name="text">
+         <string>查询</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <widget class="QTextEdit" name="te_result"/>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>800</width>
+     <height>22</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

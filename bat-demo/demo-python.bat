@@ -1,0 +1,1 @@
+cmd /k python ../tree.py D:/Project/Python -dr -s "{'.py'}" -e "{'.idea', 'others', '.*backup.*', '.venv', 'venv', 'media', 'data'}"

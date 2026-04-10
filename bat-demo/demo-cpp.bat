@@ -1,0 +1,1 @@
+cmd /k python ../tree.py D:/Project/C++ -dr -s "{'.h', '.cpp'}" -e "{'.vs', '.idea', 'others', 'bin', 'obj', '.*backup.*', 'cmake-build-debug', 'library'}"
