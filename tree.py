@@ -48,6 +48,8 @@ def tree(dir_path: str, *, recursive: bool = True, display: bool = True,
          suffixes: Iterable[str] = None, excluded: Iterable[str] = None) -> str:
     """example: tree_with_lines('.', suffixes={'.py'}, excluded={'.idea', '.?venv'})"""
     total_size = 0  # I don't want to see size anywhere. Only being printed in the end is ok.
+    if suffixes is None:
+        suffixes = {}
     suffixes = {suffix if suffix[0] == '.' else '.' + suffix for suffix in suffixes if suffix}
     excluded_patterns = [] if excluded is None else [re.compile(p, re.IGNORECASE) for p in excluded]
 
@@ -103,6 +105,7 @@ def main() -> None:
     print('time:', timeit(lambda: print(tree(
         dir_path=args.root,
         recursive=args.recursive,
+        display=args.display,
         suffixes=None if args.suffixes is None else eval(args.suffixes),
         excluded=None if args.excluded is None else eval(args.excluded),
     )), number=1))
