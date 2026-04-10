@@ -9,7 +9,7 @@ except ModuleNotFoundError:
     tomllib = None
 
 MENU_NAME = '目录行数'
-MENU_ROOT = rf'Folder\shell\{MENU_NAME}'
+MENU_ROOT = rf'Folder\shell\DirFileLines'
 
 
 def show_message(text: str, title: str = '目录行数') -> None:
@@ -28,7 +28,7 @@ def load_config() -> dict:
         },
         'runtime': {
             'python_path': '',
-            'exe_path': 'program/dist/main.exe',
+            'exe_path': '',
             'icon_path': '',
         },
     }
@@ -56,22 +56,33 @@ def load_config() -> dict:
         return default
 
 
-def resolve_command(runtime: dict) -> str:
+def to_windows_path(path_like) -> str:
+    return str(path_like).replace('/', '\\')
+
+
+def resolve_command(runtime: dict) -> tuple[str, str]:
     base_dir = Path(__file__).resolve().parent
     python_path = runtime.get('python_path', '').strip()
     exe_path = runtime.get('exe_path', '').strip()
 
     if python_path:
+        python_file = Path(to_windows_path(python_path))
+        if not python_file.exists():
+            return '', f'python_path 不存在：{python_file}'
         main_py = (base_dir / 'main.py').resolve()
-        return f'"{python_path}" "{main_py}" "%1"'
+        if not main_py.exists():
+            return '', f'main.py 不存在：{main_py}'
+        return f'"{to_windows_path(python_file)}" "{to_windows_path(main_py)}" "%1"', ''
 
     if exe_path:
-        exe_file = Path(exe_path)
+        exe_file = Path(to_windows_path(exe_path))
         if not exe_file.is_absolute():
             exe_file = (base_dir / exe_file).resolve()
-        return f'"{exe_file}" "%1"'
+        if not exe_file.exists():
+            return '', f'exe_path 不存在：{exe_file}'
+        return f'"{to_windows_path(exe_file)}" "%1"', ''
 
-    return ''
+    return '', 'default.toml 未配置 python_path 或 exe_path'
 
 
 def set_registry_values(config: dict) -> bool:
@@ -80,13 +91,14 @@ def set_registry_values(config: dict) -> bool:
     hotkey = defaults.get('menu_hotkey', '2').strip() or '2'
     icon_path = runtime.get('icon_path', '').strip()
 
-    command = resolve_command(runtime)
+    command, error = resolve_command(runtime)
     if not command:
         show_message(
             '未添加右键菜单：\n\n'
-            '请在 default.toml 的 [runtime] 中至少配置一项：\n'
-            '- python_path = "..."（将执行 path/to/python main.py）\n'
-            '- 或 exe_path = "..."（将执行 path/to/main.exe）\n\n'
+            f'{error}\n\n'
+            '请在 default.toml 的 [runtime] 中配置有效路径：\n'
+            '- python_path = "..."（优先，执行 path\\to\\python.exe main.py）\n'
+            '- 或 exe_path = "..."（执行 path\\to\\main.exe）\n\n'
             '删除右键菜单：\n'
             'python registry.py del',
             '目录行数 - 配置缺失'
@@ -96,10 +108,13 @@ def set_registry_values(config: dict) -> bool:
     with winreg.CreateKey(winreg.HKEY_CLASSES_ROOT, MENU_ROOT) as menu_key:
         winreg.SetValueEx(menu_key, '', 0, winreg.REG_SZ, f'目录行数 (&{hotkey})')
         if icon_path:
-            icon_file = Path(icon_path)
+            icon_file = Path(to_windows_path(icon_path))
             if not icon_file.is_absolute():
                 icon_file = (Path(__file__).resolve().parent / icon_file).resolve()
-            winreg.SetValueEx(menu_key, 'Icon', 0, winreg.REG_SZ, str(icon_file))
+            if not icon_file.exists():
+                show_message(f'图标路径不存在，已忽略：{icon_file}', '目录行数 - 图标路径无效')
+            else:
+                winreg.SetValueEx(menu_key, 'Icon', 0, winreg.REG_SZ, to_windows_path(icon_file))
 
     with winreg.CreateKey(winreg.HKEY_CLASSES_ROOT, MENU_ROOT + r'\command') as command_key:
         winreg.SetValueEx(command_key, '', 0, winreg.REG_SZ, command)
