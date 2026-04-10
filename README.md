@@ -3,19 +3,20 @@
 一个用于统计目录中文件行数的小工具，包含：
 - 图形界面：`main.py`（PyQt6）
 - 命令行统计：`tree.py`
-- 右键菜单注册：`registry.py`
+- **右键菜单注册**：`registry.py`
 
-## Demo
+<img src="assets/demo.jpg" alt="demo" style="zoom:50%;" />
 
-先放一个最小示例（你后续可自行补充更多场景）：
+> 为什么要写这份代码？
+>
+> 1. 直观体现**项目规模**：快速判断是小脚本、小工具还是完整项目。例如一千行的 clip 官方代码虽短小精悍，却未开源训练代码。
+> 2. 直观展现**目录结构**：便于快速了解<u>项目构成</u>、大部分代码/工作<u>集中在哪些模块</u>。
+> 3. 大致反映投入工作量。
+> 4. 统计自己写过的所有代码，作为学习的一种量化指标（最次要）。
+>
+> AI 时代用代码量衡量工作量往往是不合理的。但是代码量仍能<u>为项目规模和重心提供直观感受</u>。
 
-1. 配置 `default.toml` 的 `[runtime]`（`python_path` 或 `exe_path`）。
-2. 以管理员身份执行：
-   - `python registry.py add`
-3. 在资源管理器中右键任意文件夹，点击“目录行数 (&2)”。
-4. 弹出 GUI 后可直接查看统计结果。
-
-## 环境配置
+### 环境配置
 
 **（1）默认推荐**
 
@@ -50,11 +51,11 @@ pip install tomli
 3. 仍失败：新建一个干净环境重新安装（推荐）。
    - 建议保留一个平时不改动的“工具专用环境”，专门运行这类小工具，避免依赖被污染。
 
-## 用法
+### 主要用法：`registry.py`
 
-### 1) `registry.py`（先看这个）
+用于给文件夹添加右键菜单，之后可以**直接在资源管理器里对文件夹右键**，并按菜单**快捷键**打开。
 
-用于添加/删除“文件夹右键菜单：目录行数”。
+> 这里会修改注册表，把“目录行数”加入到文件夹右键菜单中，并把启动命令写入 `HKEY_CLASSES_ROOT\Folder\shell\DirFileLines\command`。若以后不想保留这些修改，可以通过 `del` 参数删除注册表项，恢复原状。
 
 - 添加（默认动作是 `add`）：
   - `python registry.py`
@@ -63,12 +64,14 @@ pip install tomli
   - `python registry.py del`
 
 说明：
-- 写入 `HKEY_CLASSES_ROOT` 通常需要管理员权限。
+- 写入 `HKEY_CLASSES_ROOT` 通常需要**管理员权限**。
 - 菜单显示文本与快捷键来自 `default.toml` 的 `[defaults].menu_hotkey`。
 - 启动命令优先使用 `[runtime].python_path`，否则使用 `[runtime].exe_path`。
 - 若路径不存在，会提示并拒绝写入注册表。
 
-### 2) `main.py`
+### 其他用法
+
+#### （1）`main.py`
 
 启动图形界面：
 
@@ -87,14 +90,14 @@ GUI 特性：
 - 支持回车触发查询。
 - 默认后缀与排除规则读取自 `default.toml`。
 
-### 3) `tree.py`
+#### （2）`tree.py`
 
 命令行统计目录树与行数：
 
 ```bash
 python tree.py --help
 python tree.py .
-python tree.py . -d -r -s "{'.py'}" -e "{'.idea'}"
+python tree.py . -dr -s "{'.py'}" -e "{'.idea'}"
 ```
 
 参数说明：
@@ -104,7 +107,15 @@ python tree.py . -d -r -s "{'.py'}" -e "{'.idea'}"
 - `-s/--suffixes`：限制后缀
 - `-e/--excluded`：排除项（正则）
 
-## 配置文件
+除了直接运行，`tree.py` 也可以在代码里直接导入使用：
+
+```python
+from tree import tree
+```
+
+这样 `main.py` 里就能直接复用同一套统计逻辑。
+
+### 配置文件
 
 项目根目录 `default.toml`：
 
@@ -117,9 +128,22 @@ python tree.py . -d -r -s "{'.py'}" -e "{'.idea'}"
   - `exe_path`：可执行文件路径（如 `program/dist/main.exe`）
   - `icon_path`：右键菜单图标路径（可留空）
 
-## 打包（可选）
+### 打包（可选）
 
 ```bash
 cd program
 pyinstaller ../main.py -F --noconsole
 ```
+
+打包后可以直接使用 `program/dist/main.exe` 运行，适合在没有 Python 解释器的系统上使用。
+
+不过在一般情况下不太建议优先使用打包版，因为体积更大，而且你本机已经有 Python 环境时，直接运行源码更轻便。
+
+> ### AI 使用说明
+>
+> - `ui_main.ui` 和 `ui_main.py` 利用 pyqt designer 实现。
+> - `tree.py` 和 `main.py` 古法手写而得（main 中 toml 的部分由 AI 实现）。
+> - `registry.py` 完全由 AI 实现（除了一个 bug 笨蛋 ai 没查出来，古法调试）。
+>
+> 使用 AI：copilot 的 GPT 5.3 codex。
+
