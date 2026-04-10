@@ -1,6 +1,6 @@
 [defaults]
 suffixes = "py ipynb c h cpp m"
-excluded = "\\.idea cmake-build-debug \\.vs.*"
+excluded = "\\.idea cmake-build-debug \\.vs.* .git checkpoints? configs? outputs? results?"
 menu_hotkey = "2"
 
 [runtime]

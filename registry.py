@@ -60,6 +60,14 @@ def to_windows_path(path_like) -> str:
     return str(path_like).replace('/', '\\')
 
 
+def pick_python_launcher(python_file: Path) -> Path:
+    if python_file.name.lower() == 'python.exe':
+        candidate = python_file.with_name('pythonw.exe')
+        if candidate.exists():
+            return candidate
+    return python_file
+
+
 def resolve_command(runtime: dict) -> tuple[str, str]:
     base_dir = Path(__file__).resolve().parent
     python_path = runtime.get('python_path', '').strip()
@@ -69,10 +77,11 @@ def resolve_command(runtime: dict) -> tuple[str, str]:
         python_file = Path(to_windows_path(python_path))
         if not python_file.exists():
             return '', f'python_path 不存在：{python_file}'
+        python_launcher = pick_python_launcher(python_file)
         main_py = (base_dir / 'main.py').resolve()
         if not main_py.exists():
             return '', f'main.py 不存在：{main_py}'
-        return f'"{to_windows_path(python_file)}" "{to_windows_path(main_py)}" "%1"', ''
+        return f'"{to_windows_path(python_launcher)}" "{to_windows_path(main_py)}" "%1"', ''
 
     if exe_path:
         exe_file = Path(to_windows_path(exe_path))
