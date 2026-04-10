@@ -2,7 +2,14 @@
 $ cd program
 $ pyinstaller ../main.py -F --noconsole
 """
+import os
 import sys
+from pathlib import Path
+
+try:
+    import tomllib
+except ModuleNotFoundError:
+    tomllib = None
 
 from PyQt6.QtGui import QDragEnterEvent, QDropEvent
 from PyQt6.QtWidgets import QMainWindow, QApplication, QMessageBox
@@ -11,11 +18,42 @@ from tree import tree
 from ui_main import Ui_MainWindow
 
 
+def _config_path() -> Path:
+    if getattr(sys, 'frozen', False):
+        base_dir = Path(sys.executable).resolve().parent
+    else:
+        base_dir = Path(__file__).resolve().parent
+    return base_dir / 'default.toml'
+
+
+def _load_default_texts() -> tuple[str, str]:
+    default_suffixes = 'py ipynb c h cpp m'
+    default_excluded = r'\.idea cmake-build-debug \.vs.*'
+    config_path = _config_path()
+    if tomllib is None or not config_path.exists():
+        return default_suffixes, default_excluded
+    try:
+        with open(config_path, 'rb') as infile:
+            data = tomllib.load(infile)
+        defaults = data.get('defaults', {}) if isinstance(data, dict) else {}
+        suffixes = defaults.get('suffixes', default_suffixes)
+        excluded = defaults.get('excluded', default_excluded)
+        return str(suffixes), str(excluded)
+    except Exception:
+        return default_suffixes, default_excluded
+
+
 class MainWindow(QMainWindow, Ui_MainWindow):
-    def __init__(self):
+    def __init__(self, initial_dir: str = ''):
         super().__init__()
         self.setupUi(self)
         self.setWindowTitle("目录文件行数")
+
+        suffixes_text, excluded_text = _load_default_texts()
+        self.le_suffixes.setText(suffixes_text)
+        self.le_excluded.setText(excluded_text)
+        if initial_dir:
+            self.le_dirpath.setText(initial_dir)
 
         self.btn_query.clicked.connect(self.on_query)
         self.le_dirpath.returnPressed.connect(self.on_query)
@@ -54,8 +92,16 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
 def main():
     app = QApplication(sys.argv)
-    window = MainWindow()
+    initial_dir = ''
+    if len(sys.argv) > 1:
+        first_arg = sys.argv[1].strip('"')
+        if first_arg and os.path.isdir(first_arg):
+            initial_dir = first_arg
+
+    window = MainWindow(initial_dir=initial_dir)
     window.show()
+    if initial_dir:
+        window.on_query()
     app.exec()  # can't use exit in pyinstaller
 
 

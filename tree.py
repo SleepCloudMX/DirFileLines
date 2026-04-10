@@ -30,6 +30,7 @@ class Node:
 
 
 def lines_of_file(path: str) -> int:
+    last_error = None
     for encoding in ('utf-8', 'gbk'):
         try:
             with open(path, 'r', encoding=encoding) as infile:
@@ -39,9 +40,11 @@ def lines_of_file(path: str) -> int:
                         for cell in json.load(infile)['cells']
                     )
                 return len(infile.readlines())
-        except UnicodeDecodeError:
-            pass
-    raise UnicodeDecodeError
+        except UnicodeDecodeError as e:
+            last_error = e
+    if last_error is not None:
+        raise last_error
+    raise UnicodeError(f'Unable to decode file: {path}')
 
 
 def tree(dir_path: str, *, recursive: bool = True, display: bool = True,
@@ -57,7 +60,7 @@ def tree(dir_path: str, *, recursive: bool = True, display: bool = True,
         nonlocal total_size
         node = Node(root)
         for item in os.listdir(root):
-            if any(pattern.match(item) for pattern in excluded_patterns):
+            if any(pattern.fullmatch(item) for pattern in excluded_patterns):
                 continue
             item_path = os.path.join(root, item)
             if os.path.isdir(item_path):
@@ -100,7 +103,7 @@ def main() -> None:
     parser.add_argument('-s', '--suffixes', type=str, default=None,
                         help='only calculate files with suffix in suffixes')
     parser.add_argument('-e', '--excluded', type=str, default=None,
-                        help='excluded files and dirs, represented by regexes')
+                        help='excluded files and dirs, represented by full-match regexes')
     args = parser.parse_args()
     print('time:', timeit(lambda: print(tree(
         dir_path=args.root,

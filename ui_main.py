@@ -70,14 +70,14 @@ class Ui_MainWindow(object):
     def retranslateUi(self, MainWindow):
         _translate = QtCore.QCoreApplication.translate
         MainWindow.setWindowTitle(_translate("MainWindow", "MainWindow"))
-        self.le_suffixes.setText(_translate("MainWindow", "py ipynb c h cpp m"))
+        self.le_suffixes.setText(_translate("MainWindow", ""))
         self.lbl_dirpath.setToolTip(_translate("MainWindow", "可以输入/复制，也可以拖拽进来"))
         self.lbl_dirpath.setText(_translate("MainWindow", "文件夹路径："))
         self.lbl_suffixes.setToolTip(_translate("MainWindow", "空格分隔，例如 \".py .c\" 或者 \"py c\"（无需引号）"))
         self.lbl_suffixes.setText(_translate("MainWindow", "查询的后缀："))
         self.lbl_excluded.setToolTip(_translate("MainWindow", "空格分隔，每个都是正则；空格用.匹配吧（或者你有更好的建议吗）"))
         self.lbl_excluded.setText(_translate("MainWindow", "排除的名称："))
-        self.le_excluded.setText(_translate("MainWindow", ".idea cmake-build-debug .vs*."))
+        self.le_excluded.setText(_translate("MainWindow", ""))
         self.cb_recursive.setText(_translate("MainWindow", "递归遍历子文件夹"))
         self.cb_show_details.setText(_translate("MainWindow", "显示递归遍历信息"))
         self.btn_query.setToolTip(_translate("MainWindow", "或者输完文件夹路径后按 Enter"))
