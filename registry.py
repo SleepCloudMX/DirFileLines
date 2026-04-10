@@ -1,12 +1,30 @@
 import sys
+import importlib
+import subprocess
 from pathlib import Path
 
 import winreg
 
-try:
-    import tomllib
-except ModuleNotFoundError:
-    tomllib = None
+def _import_toml_module():
+    for name in ('tomllib', 'tomli'):
+        try:
+            return importlib.import_module(name)
+        except ModuleNotFoundError:
+            pass
+
+    try:
+        subprocess.run(
+            [sys.executable, '-m', 'pip', 'install', 'tomli'],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        return importlib.import_module('tomli')
+    except Exception:
+        return None
+
+
+tomllib = _import_toml_module()
 
 MENU_NAME = '目录行数'
 MENU_ROOT = rf'Folder\shell\DirFileLines'

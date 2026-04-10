@@ -4,6 +4,6 @@ excluded = "\\.idea cmake-build-debug \\.vs.* .git checkpoints? configs? outputs
 menu_hotkey = "2"
 
 [runtime]
-python_path = "D:/Software/miniconda3/envs/pyqt6/python.exe"
+python_path = "D:/Software/miniconda3/envs/py312pyqt6/python.exe"
 exe_path = "program/dist/main.exe"
 icon_path = ""
