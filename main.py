@@ -3,38 +3,16 @@ $ cd program
 $ pyinstaller ../main.py -F --noconsole
 """
 import os
-import importlib
-import subprocess
 import sys
 from pathlib import Path
+from typing import Optional
 
-
-def _import_toml_module():
-    for name in ('tomllib', 'tomli'):
-        try:
-            return importlib.import_module(name)
-        except ModuleNotFoundError:
-            pass
-
-    try:
-        subprocess.run(
-            [sys.executable, '-m', 'pip', 'install', 'tomli'],
-            check=False,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        return importlib.import_module('tomli')
-    except Exception:
-        return None
-
-
-tomllib = _import_toml_module()
-
-from PyQt6.QtGui import QDragEnterEvent, QDropEvent
+from PyQt6.QtGui import QDragEnterEvent, QDropEvent, QIcon
 from PyQt6.QtWidgets import QMainWindow, QApplication, QMessageBox
 
 from tree import tree
 from ui_main import Ui_MainWindow
+from utils import tomllib
 
 
 def _config_path() -> Path:
@@ -60,6 +38,41 @@ def _load_default_texts() -> tuple[str, str]:
         return str(suffixes), str(excluded)
     except Exception:
         return default_suffixes, default_excluded
+
+
+def _load_icon_path() -> str:
+    config_path = _config_path()
+    if tomllib is None or not config_path.exists():
+        return ''
+    try:
+        with open(config_path, 'rb') as infile:
+            data = tomllib.load(infile)
+        runtime = data.get('runtime', {}) if isinstance(data, dict) else {}
+        return str(runtime.get('icon_path', '')).strip()
+    except Exception:
+        return ''
+
+
+def _resolve_icon_file(icon_path: str) -> Optional[Path]:
+    if not icon_path:
+        return None
+    icon_file = Path(icon_path)
+    if not icon_file.is_absolute():
+        icon_file = _config_path().parent / icon_file
+    icon_file = icon_file.resolve()
+    if not icon_file.exists():
+        return None
+    return icon_file
+
+
+def _set_app_user_model_id() -> None:
+    if os.name != 'nt':
+        return
+    try:
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('DirFileLines.App')
+    except Exception:
+        pass
 
 
 class MainWindow(QMainWindow, Ui_MainWindow):
@@ -110,7 +123,14 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
 
 def main():
+    _set_app_user_model_id()
     app = QApplication(sys.argv)
+    icon_path = _load_icon_path()
+    icon_file = _resolve_icon_file(icon_path)
+    app_icon = QIcon(str(icon_file)) if icon_file is not None else QIcon()
+    if not app_icon.isNull():
+        app.setWindowIcon(app_icon)
+
     initial_dir = ''
     if len(sys.argv) > 1:
         first_arg = sys.argv[1].strip('"')
@@ -118,6 +138,8 @@ def main():
             initial_dir = first_arg
 
     window = MainWindow(initial_dir=initial_dir)
+    if not app_icon.isNull():
+        window.setWindowIcon(app_icon)
     window.show()
     if initial_dir:
         window.on_query()

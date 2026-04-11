@@ -5,7 +5,7 @@
 - 命令行统计：`tree.py`
 - **右键菜单注册**：`registry.py`
 
-<img src="assets/demo.jpg" alt="demo" style="zoom:50%;" />
+<img src="assets/demo.png" alt="demo" style="zoom:50%;" />
 
 > 为什么要写这份代码？
 >
